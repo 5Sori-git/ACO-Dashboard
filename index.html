@@ -214,7 +214,6 @@ header nav button{white-space:nowrap;flex:none}
     <div class="card"><h2>모델 갤러리</h2>
       <p class="sub">Assets/ACO_Addon/Models의 FBX를 Blender Workbench로 렌더한 것입니다. 사진을 누르면 반대쪽 각도로 바뀝니다. 머티리얼을 Unity에서 붙이는 모델은 회색으로 보입니다.</p>
       <div class="sortbar" id="msort"></div><div class="gal" id="gal"></div></div>
-    <div class="card"><h2>문서 이미지</h2><p class="sub">Docs 폴더의 미리보기 그림</p><div class="imgs" id="imgs" style="padding:0"></div></div>
   </div></section>
   <section class="view" id="v-sc"><div class="wrap">
     <div class="tiles" id="scTiles"></div>
@@ -479,7 +478,6 @@ function wire(root){
 }
 
 // ---------- images ----------
-document.getElementById('imgs').innerHTML=DATA.images.length?DATA.images.map(im=>`<figure><img loading="lazy" src="${im.src}"><figcaption>Docs/${esc(im.name)}</figcaption></figure>`).join(''):'<div class="empty">이미지 없음</div>';
 const E=s=>esc(String(s==null?'':s));
 const SECBY={};Object.keys(CODE).sort((a,b)=>parseInt(a.slice(2))-parseInt(b.slice(2))).forEach(id=>CODE[id].forEach(r=>(SECBY[r.name]=SECBY[r.name]||[]).push(id)));
 const fmt=n=>Number(n).toLocaleString('ko-KR');
@@ -496,7 +494,7 @@ function renderModels(){
   $('msort').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{msort=b.dataset.k;renderModels();});
   const list=[...MODELS].sort(MSORT.find(x=>x[0]===msort)[2]);
   $('gal').innerHTML=list.map(m=>`<div class="mc"><img loading="lazy" src="${m.a}" data-a="${m.a}" data-b="${m.b}" alt="${E(m.name)}">
-    <div class="cap"><b>${E(m.name.replace(/^ACO_/,''))}</b>삼각형 ${fmt(m.tris)} · 오브젝트 ${m.objects} · 머티리얼 ${m.mats}<br>${E(m.folder)} · ${m.size.map(v=>v>=10?v.toFixed(0):v.toFixed(1)).join('×')}</div></div>`).join('');
+    <div class="cap"><b>${m.item?`<span style="color:var(--dim);font-weight:400">${E((m.file||'').replace(/^ACO_/,''))} › </span>${E(m.item.replace(/^ACO_/,''))}`:E(m.name.replace(/^ACO_/,''))}</b>삼각형 ${fmt(m.tris)} · 오브젝트 ${m.objects} · 머티리얼 ${m.mats}<br>${E(m.folder)} · ${m.size.map(v=>v>=10?v.toFixed(0):v.toFixed(1)).join('×')}</div></div>`).join('');
   $('gal').querySelectorAll('img').forEach(im=>im.onclick=()=>{im.src=im.getAttribute('src')===im.dataset.a?im.dataset.b:im.dataset.a;});
 }
 renderModels();
