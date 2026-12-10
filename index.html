@@ -184,7 +184,7 @@ header nav button{white-space:nowrap;flex:none}
     <button data-v="br">설계 절</button>
     <button data-v="md">모델</button>
     <button data-v="sc">스크립트 관계</button>
-    <button data-v="st">3개 언어 문자열</button>
+    <button data-v="st">5개 언어 문자열</button>
     <button data-v="tl">타임라인</button>
   </nav>
   <span class="ro" id="ro"></span>
@@ -580,14 +580,17 @@ $('scQ').oninput=()=>{const t=$('scQ').value.trim().toLowerCase();if(!t){selectS
 const HAN=/[가-힣]/;
 const R=DATA.strings.map(r=>{const o={...r};o.group=(r.note||'(묶음 없음)').split(/\s+[—-]\s+|\s*[:：]\s+/)[0].slice(0,40);
   o.mEn=!r.en.trim();o.mJa=!r.ja.trim();o.hEn=!o.mEn&&HAN.test(r.en);o.hJa=!o.mJa&&HAN.test(r.ja);
+  o.mTw=!r.tw.trim();o.mCn=!r.cn.trim();o.hTw=!o.mTw&&HAN.test(r.tw);o.hCn=!o.mCn&&HAN.test(r.cn);
+  o.miss=o.mEn||o.mJa||o.mTw||o.mCn;o.han=o.hEn||o.hJa||o.hTw||o.hCn;
   o.long=r.ko.length>0&&r.en.length>24&&r.en.length/r.ko.length>2.4;
-  o.bad=o.mEn||o.mJa||o.hEn||o.hJa;o.lower=(r.key+' '+r.ko+' '+r.en+' '+r.ja).toLowerCase();return o;});
+  o.bad=o.miss||o.han;o.lower=[r.key,r.ko,r.en,r.ja,r.tw,r.cn].join(' ').toLowerCase();return o;});
 $('stTiles').innerHTML=`<div class="tile"><b>${fmt(R.length)}</b><span>문자열 키</span></div>
  <div class="tile"><b style="color:var(--todo)">${R.filter(r=>r.mEn).length}</b><span>영어 빈 칸</span></div>
  <div class="tile"><b style="color:var(--todo)">${R.filter(r=>r.mJa).length}</b><span>일본어 빈 칸</span></div>
- <div class="tile"><b style="color:#ff7b72">${R.filter(r=>r.hEn||r.hJa).length}</b><span>영어·일본어 칸에 한글 (언어 선택 라벨처럼 일부러 넣은 것 포함)</span></div>
+ <div class="tile"><b style="color:var(--todo)">${R.filter(r=>r.mTw).length} / ${R.filter(r=>r.mCn).length}</b><span>중국어 번체 / 간체 빈 칸</span></div>
+ <div class="tile"><b style="color:#ff7b72">${R.filter(r=>r.han).length}</b><span>다른 언어 칸에 한글 (언어 선택 라벨처럼 일부러 넣은 것 포함)</span></div>
  <div class="tile"><b style="color:#a371f7">${R.filter(r=>r.long).length}</b><span>영어가 한국어의 2.4배 넘게 김</span></div>`;
-const GR=[...new Set(R.map(r=>r.group))].map(g=>{const rs=R.filter(r=>r.group===g);return {g,n:rs.length,m:rs.filter(r=>r.mEn||r.mJa).length,h:rs.filter(r=>r.hEn||r.hJa).length};});
+const GR=[...new Set(R.map(r=>r.group))].map(g=>{const rs=R.filter(r=>r.group===g);return {g,n:rs.length,m:rs.filter(r=>r.miss).length,h:rs.filter(r=>!r.miss&&r.han).length};});
 const gmax=Math.max(...GR.map(g=>g.n));
 $('stGroups').innerHTML=GR.map(g=>`<div class="row" data-g="${E(g.g)}"><span class="lab">${E(g.g)}</span><div class="track"><div style="width:${(g.n-g.m-g.h)/gmax*100}%;background:#6e7b88"></div><div style="width:${g.m/gmax*100}%;background:var(--todo)"></div><div style="width:${g.h/gmax*100}%;background:#ff7b72"></div></div><span class="n">${g.n}</span></div>`).join('');
 let stFilter='all',stGroup='',stShow=150;
@@ -600,7 +603,7 @@ function renderStrings(){
   const hits=R.filter(r=>(stFilter==='all'||(stFilter==='bad'?r.bad:r.long))&&(!stGroup||r.group===stGroup)&&(!t||r.lower.includes(t)));
   $('stCnt').textContent=`${fmt(hits.length)}개 중 ${Math.min(stShow,hits.length)}개 표시 · 노랑 = 빈 칸, 빨강 = 한글 남음, 보라 줄 = 긴 영어`;
   const td=(v,l,miss,han,lng)=>`<td data-l="${l}" class="${miss?'miss':''}${han?' hangul':''}${lng?' long':''}">${E(v)||'<span style="color:var(--dim)">(빈 칸)</span>'}</td>`;
-  $('stTbl').innerHTML='<thead><tr><th>키</th><th>한국어</th><th>English</th><th>日本語</th></tr></thead><tbody>'+hits.slice(0,stShow).map(r=>`<tr><td class="key" data-l="키">${E(r.key)}</td>${td(r.ko,'KO',!r.ko.trim(),false,false)}${td(r.en,'EN',r.mEn,r.hEn,r.long)}${td(r.ja,'JA',r.mJa,r.hJa,false)}</tr>`).join('')+'</tbody>';
+  $('stTbl').innerHTML='<thead><tr><th>키</th><th>한국어</th><th>English</th><th>日本語</th><th>繁體中文</th><th>简体中文</th></tr></thead><tbody>'+hits.slice(0,stShow).map(r=>`<tr><td class="key" data-l="키">${E(r.key)}</td>${td(r.ko,'KO',!r.ko.trim(),false,false)}${td(r.en,'EN',r.mEn,r.hEn,r.long)}${td(r.ja,'JA',r.mJa,r.hJa,false)}${td(r.tw,'繁',r.mTw,r.hTw,false)}${td(r.cn,'简',r.mCn,r.hCn,false)}</tr>`).join('')+'</tbody>';
   $('stMore').style.display=hits.length>stShow?'':'none';
 }
 $('stMore').onclick=()=>{stShow+=150;renderStrings();};
@@ -618,7 +621,7 @@ $('tlCols').innerHTML=days.map(d=>{const ins=byDay[d].c.reduce((a,c)=>a+c.ins,0)
 $('tlCols').querySelectorAll('div').forEach(b=>b.onclick=()=>{const el=$('d-'+b.dataset.d);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});});
 $('tlRange').textContent=days.length?`${days[0]} ~ ${days[days.length-1]} · 커밋 ${C.length}개 · 추가 ${fmt(C.reduce((a,c)=>a+c.ins,0))}줄 / 삭제 ${fmt(C.reduce((a,c)=>a+c.del,0))}줄 — 프리팹·씬·폰트 같은 텍스트 에셋 줄도 포함이라 코드량보다 훨씬 큽니다 (막대 높이는 제곱근 비율)`:'';
 function renderTL(){
-  $('tlLang').innerHTML='<span class="count">업데이트 노트 언어</span> '+[['ko','한국어'],['en','English'],['ja','日本語']].map(([k,l])=>`<button class="chip${k===tlLang?' on':''}" data-k="${k}">${l}</button>`).join('');
+  $('tlLang').innerHTML='<span class="count">업데이트 노트 언어</span> '+[['ko','한국어'],['en','English'],['ja','日本語'],['zh_tw','繁體中文'],['zh_cn','简体中文']].map(([k,l])=>`<button class="chip${k===tlLang?' on':''}" data-k="${k}">${l}</button>`).join('');
   $('tlLang').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{tlLang=b.dataset.k;renderTL();});
   const notes=NOTES.filter(n=>n.lang===tlLang);
   const map={};days.forEach(d=>map[d]={c:byDay[d].c,n:[]});
@@ -636,7 +639,7 @@ function ovExtras(){
 $('ov').insertAdjacentHTML('afterbegin',`<div class="tiles">
   <div class="tile" data-go="md" style="cursor:pointer"><b>${MODELS.length}</b><span>모델 (FBX) →</span></div>
   <div class="tile" data-go="sc" style="cursor:pointer"><b>${S.length}</b><span>U# 스크립트 →</span></div>
-  <div class="tile" data-go="st" style="cursor:pointer"><b>${fmt(R.length)}</b><span>3개 언어 문자열 →</span></div>
+  <div class="tile" data-go="st" style="cursor:pointer"><b>${fmt(R.length)}</b><span>5개 언어 문자열 →</span></div>
   <div class="tile" data-go="tl" style="cursor:pointer"><b>${C.length}</b><span>git 커밋 →</span></div>
   <div class="tile" data-go="br" style="cursor:pointer"><b>${secs.length}</b><span>설계 절 →</span></div></div>`);
 $('ov').querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(t.dataset.go));
