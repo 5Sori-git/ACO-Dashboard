@@ -261,7 +261,7 @@ DATA.files.forEach((f,fi)=>{
   const lines=f.text.split(/\r?\n/);
   const title=(lines.find(l=>/^# /.test(l))||f.name).replace(/^# /,'');
   const short=title.split(/\s+[—-]\s+/)[0];
-  const isRule=f.name==='00_common.md'||f.name==='CONTENT_CHECKLISTS.md', isArc=f.name.startsWith('99');
+  const isRule=f.name==='00_common.md'||f.name==='CONTENT_CHECKLISTS.md'||f.name==='ENDGAME_SPEC.md', isArc=f.name.startsWith('99');
   const area={idx:fi,file:f.name,title,short,color:AREA_COLORS[fi%AREA_COLORS.length],secs:[],isRule,isArc};
   areas.push(area);
   let cat=null, cur=null, inCode=false, inFix=false;
